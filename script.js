@@ -60,7 +60,7 @@
     var e0 = evs[0], dp = dateParts(e0.start), dl = dirLink(e0);
     $('#evEyebrow').textContent = 'Save the Date';
     $('#evTitle').textContent = e0.title;
-    $('#evSub').textContent = 'Your presence and blessings are all we ask for.';
+    $('#evSub').textContent = 'We would be honoured by your presence and seek only your blessings.';
     eg.className = 'events-grid solo';
     eg.innerHTML = '<article class="ev solo-card" style="--r:0deg">' +
       '<div class="solo-date"><span class="dow">' + esc(dp.dow) + '</span><b>' + esc(dp.day) + '</b><span class="mon">' + esc(dp.mon) + '</span><span class="yr">' + esc(dp.yr) + '</span></div>' +
