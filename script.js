@@ -1,0 +1,241 @@
+(function () {
+  'use strict';
+  var C = window.INVITE;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); };
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var coupleNames = C.groom.short + ' & ' + C.bride.short;
+  var weddingDate = C.weddingDate ? new Date(C.weddingDate) : null;
+  if (weddingDate && isNaN(weddingDate)) weddingDate = null;
+
+  /* ---------- text fill ---------- */
+  $('#spGroom').textContent = C.groom.short;
+  $('#spBride').textContent = C.bride.short;
+  $('#heroNames').innerHTML = esc(C.groom.short) + ' <span class="amp">&amp;</span> ' + esc(C.bride.short);
+  $('#footNames').innerHTML = esc(C.groom.short) + ' &amp; ' + esc(C.bride.short);
+  $('#hashtag').textContent = C.hashtag || '';
+  if (C.dateLabel) { var hd = $('#heroDate'); hd.textContent = C.dateLabel; hd.hidden = false; }
+  if (C.footerDate) { var fd = $('#footDate'); fd.textContent = C.footerDate; fd.hidden = false; }
+  if (C.footerPhoto) $('#footerBg').style.backgroundImage = 'url(' + C.footerPhoto + ')';
+
+  /* ---------- couple ---------- */
+  var archSVG = '<svg viewBox="0 0 120 170" fill="none" aria-hidden="true"><path d="M8 168V62C8 30 30 6 60 6s52 24 52 56v106" stroke="#e1b660" stroke-width="2.4" stroke-linecap="round"/><circle cx="60" cy="6" r="4" fill="#e1b660"/><circle cx="8" cy="160" r="3.4" fill="#e1b660"/><circle cx="112" cy="160" r="3.4" fill="#e1b660"/></svg>';
+  function person(p, label, rot) {
+    var meta = '';
+    if (p.sibling) meta += '<p><b>Sibling</b>' + esc(p.sibling) + '</p>';
+    if (p.address) meta += '<p><b>Residence</b>' + esc(p.address) + '</p>';
+    return '<article class="person" style="--r:' + rot + 'deg">' +
+      '<div class="arch"><img src="' + esc(p.photo) + '" alt="' + esc(p.full) + '" loading="lazy">' + archSVG + '</div>' +
+      '<h3>' + esc(p.full) + '</h3><div class="lab">' + label + '</div>' +
+      '<div class="par">' + esc(p.parents) + '</div>' +
+      (meta ? '<div class="meta">' + meta + '</div>' : '') + '</article>';
+  }
+  $('#coupleGrid').innerHTML = person(C.groom, 'Son of', -6) + person(C.bride, 'Daughter of', 6);
+
+  /* ---------- events ---------- */
+  var icons = {
+    ceremony: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 2.5 2 4.5 0 6-2-1.5-2-3.5 0-6z"/><path d="M6 21h12M8 21c0-3 1.5-5 4-5s4 2 4 5M9 15.5h6"/></svg>',
+    reception: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9l8-5 8 5v12M4 21h16M9 21v-7a3 3 0 016 0v7M2 9.5l10-6.2 10 6.2"/></svg>',
+    celebration: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h10l-1 10H8L7 10zM9 10c0-2 1-3 3-3s3 1 3 3M12 4v3M9.5 5.5L12 7l2.5-1.5"/></svg>'
+  };
+  var evs = C.events || [];
+  function dirLink(e) { return e.mapLink || (e.mapQuery ? 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(e.mapQuery) : ''); }
+  var eg = $('#eventsGrid');
+  if (evs.length < 3) eg.classList.add('few');
+  eg.innerHTML = evs.map(function (e, i) {
+    var link = dirLink(e);
+    var dir = link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">Get Directions →</a>' : '';
+    return '<article class="ev" style="--r:' + (i % 2 ? -3 : 3) + 'deg;transition-delay:' + (i * .12) + 's">' +
+      '<div class="ev-head"><div class="ev-ic">' + (icons[e.type] || icons.celebration) + '</div><span>' + esc(e.tag) + '</span></div>' +
+      '<h3>' + esc(e.title) + '</h3><p class="d">' + esc(e.desc) + '</p>' +
+      '<p class="w">' + esc(e.when) + '<br>' + esc(e.venue) + '</p>' + dir + '</article>';
+  }).join('');
+
+  /* ---------- gallery ---------- */
+  $('#galleryGrid').innerHTML = C.gallery.map(function (src, i) {
+    var feat = (i === 0 || i === 5) ? ' feat' : '';
+    return '<button type="button" class="' + feat.trim() + '" data-i="' + i + '" style="transition-delay:' + ((i % 5) * .08) + 's" aria-label="Open photo ' + (i + 1) + '"><img src="' + esc(src) + '" alt="Harikrishnan and Niranjana — photo ' + (i + 1) + '" loading="lazy"></button>';
+  }).join('');
+  var lb = $('#lightbox'), lbImg = $('img', lb), cur = 0;
+  function showLB(i) { cur = (i + C.gallery.length) % C.gallery.length; lbImg.src = C.gallery[cur]; lb.hidden = false; }
+  $('#galleryGrid').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) showLB(+b.dataset.i); });
+  $('.prev', lb).onclick = function (e) { e.stopPropagation(); showLB(cur - 1); };
+  $('.next', lb).onclick = function (e) { e.stopPropagation(); showLB(cur + 1); };
+  lb.onclick = function (e) { if (e.target === lb || e.target.classList.contains('lb-close')) lb.hidden = true; };
+  document.addEventListener('keydown', function (e) {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') lb.hidden = true;
+    if (e.key === 'ArrowLeft') showLB(cur - 1);
+    if (e.key === 'ArrowRight') showLB(cur + 1);
+  });
+
+  /* ---------- video / live ---------- */
+  function ytEmbed(u) {
+    var m = String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+    return m ? 'https://www.youtube.com/embed/' + m[1] : u;
+  }
+  if (C.videoUrl) { $('#video').hidden = false; $('#videoFrame').src = ytEmbed(C.videoUrl); }
+  if (C.liveUrl) { $('#live').hidden = false; $('#liveBtn').href = C.liveUrl; }
+
+  /* ---------- venue ---------- */
+  var venues = evs.filter(function (e) { return e.mapQuery || e.mapLink; });
+  if (venues.length) {
+    $('#venue').hidden = false;
+    var tabs = $('#venueTabs');
+    tabs.innerHTML = venues.map(function (v, i) { return '<button type="button" data-i="' + i + '" class="' + (i ? '' : 'on') + '">' + esc(v.title) + '<br>' + esc(v.when) + '</button>'; }).join('');
+    var setVenue = function (i) {
+      var v = venues[i];
+      $('#vName').textContent = v.title;
+      $('#vAddr').textContent = v.venue;
+      var mapBox = $('.map');
+      mapBox.hidden = !v.mapQuery;
+      if (v.mapQuery) $('#vMap').src = 'https://www.google.com/maps?q=' + encodeURIComponent(v.mapQuery) + '&output=embed';
+      $('#vDir').href = dirLink(v);
+      [].forEach.call(tabs.children, function (b, k) { b.classList.toggle('on', k === i); });
+    };
+    tabs.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setVenue(+b.dataset.i); });
+    setVenue(0);
+    if (C.travelNotes && C.travelNotes.length) {
+      $('#vNotes').hidden = false;
+      $('#vNotesList').innerHTML = C.travelNotes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('');
+    }
+  }
+
+  /* ---------- countdown ---------- */
+  if (weddingDate) {
+    $('#countdown').hidden = false;
+    var tick = function () {
+      var d = Math.max(0, weddingDate - Date.now()), s = Math.floor(d / 1000);
+      $('#cdD').textContent = Math.floor(s / 86400);
+      $('#cdH').textContent = Math.floor(s % 86400 / 3600);
+      $('#cdM').textContent = Math.floor(s % 3600 / 60);
+      $('#cdS').textContent = s % 60;
+    };
+    tick(); setInterval(tick, 1000);
+    $('#shCal').hidden = false;
+  }
+
+  /* ---------- rsvp & share ---------- */
+  var status = 'accept', pageUrl = location.href.split('#')[0];
+  var name = $('#rName'), msg = $('#rMsg'), send = $('#rSend');
+  function toast(t) { var el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, 2200); }
+  function wa(text, to) { window.open('https://wa.me/' + (to || '') + '?text=' + encodeURIComponent(text), '_blank', 'noopener'); }
+  $('.choice').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    status = b.dataset.v;
+    [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
+  });
+  name.addEventListener('input', function () { send.disabled = !name.value.trim(); });
+  $('#rsvpForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!name.value.trim()) return;
+    var t = (status === 'accept' ? '✅ ' + name.value.trim() + ' joyfully accepts' : '🙏 ' + name.value.trim() + ' regretfully declines') +
+      ' the invitation to the wedding of ' + coupleNames + '.' + (msg.value.trim() ? '\n\n“' + msg.value.trim() + '”' : '');
+    wa(t, C.rsvpWhatsApp);
+  });
+  var inviteText = 'You are warmly invited to the wedding of ' + coupleNames + '. ' + (C.dateLabel ? C.dateLabel + '. ' : '') + pageUrl;
+  $('#rShare').onclick = $('#shWA').onclick = function () { wa(inviteText); };
+  $('#shCopy').onclick = function () {
+    if (navigator.clipboard) navigator.clipboard.writeText(pageUrl).then(function () { toast('Link copied'); }, function () { toast(pageUrl); });
+    else toast(pageUrl);
+  };
+  $('#shCal').onclick = function () {
+    var f = function (d) { return d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'; };
+    var end = C.weddingEnd ? new Date(C.weddingEnd) : new Date(weddingDate.getTime() + 2 * 3600e3);
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'DTSTART:' + f(weddingDate), 'DTEND:' + f(end),
+      'SUMMARY:Wedding of ' + coupleNames, 'DESCRIPTION:' + pageUrl, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+    a.download = 'wedding-invitation.ics'; a.click();
+  };
+
+  /* ---------- scroll reveal ---------- */
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: .15, rootMargin: '0px 0px -6% 0px' });
+  document.querySelectorAll('.reveal,.person,.ev,.gallery button').forEach(function (el) { io.observe(el); });
+
+  /* ---------- canvases ---------- */
+  var mesh = $('#mesh'), mx = mesh.getContext('2d'), fx = $('#fx'), fc = fx.getContext('2d');
+  var W, H, dpr = Math.min(window.devicePixelRatio || 1, 2), nodes = [];
+  function size() {
+    W = innerWidth; H = innerHeight;
+    [mesh, fx].forEach(function (c) { c.width = W * dpr; c.height = H * dpr; });
+    mx.setTransform(dpr, 0, 0, dpr, 0, 0); fc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    nodes = [];
+    var n = W < 700 ? 9 : 15;
+    for (var i = 0; i < n; i++) nodes.push({ x: Math.random() * W, y: Math.random() * H, a: Math.random() * 6.28, s: .05 + Math.random() * .12 });
+  }
+  size(); addEventListener('resize', size);
+
+  var parts = [];
+  function petal(top) {
+    return { t: 'p', x: Math.random() * W, y: top ? -10 : Math.random() * H, r: 2 + Math.random() * 4.5, vy: .25 + Math.random() * .5, ph: Math.random() * 6.28, sw: .3 + Math.random() * .6, al: .35 + Math.random() * .45 };
+  }
+  var petalN = W < 700 ? 14 : 24;
+  for (var i = 0; i < petalN; i++) parts.push(petal(false));
+
+  function burst() {
+    var el = $('#splashMandala').getBoundingClientRect(), cx = el.left + el.width / 2, cy = el.top + el.height / 2;
+    for (var i = 0; i < 150; i++) {
+      var a = Math.random() * 6.28, v = 1.2 + Math.random() * 5;
+      parts.push({ t: 'g', x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, rot: Math.random() * 6.28, vr: (Math.random() - .5) * .3, l: 3 + Math.random() * 4, life: 1, d: .004 + Math.random() * .008 });
+    }
+  }
+
+  function frame(ts) {
+    mx.clearRect(0, 0, W, H);
+    mx.lineWidth = 1;
+    nodes.forEach(function (n) { n.a += n.s * .004; n.x += Math.cos(n.a) * .15; n.y += Math.sin(n.a) * .15; });
+    for (var i = 0; i < nodes.length; i++) {
+      var best = [];
+      for (var j = 0; j < nodes.length; j++) if (i !== j) best.push({ j: j, d: Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y) });
+      best.sort(function (a, b) { return a.d - b.d; });
+      for (var k = 0; k < 2; k++) {
+        var a = nodes[i], b = nodes[best[k].j], dx = b.x - a.x, dy = b.y - a.y;
+        var g = mx.createLinearGradient(a.x - dx, a.y - dy, b.x + dx, b.y + dy);
+        g.addColorStop(0, 'rgba(232,194,124,0)'); g.addColorStop(.5, 'rgba(232,194,124,.07)'); g.addColorStop(1, 'rgba(232,194,124,0)');
+        mx.strokeStyle = g; mx.beginPath(); mx.moveTo(a.x - dx, a.y - dy); mx.lineTo(b.x + dx, b.y + dy); mx.stroke();
+      }
+    }
+    fc.clearRect(0, 0, W, H);
+    for (var q = parts.length - 1; q >= 0; q--) {
+      var p = parts[q];
+      if (p.t === 'p') {
+        p.y += p.vy; p.ph += .012; p.x += Math.sin(p.ph) * p.sw;
+        if (p.y > H + 12) { parts[q] = petal(true); continue; }
+        fc.globalAlpha = p.al; fc.fillStyle = '#d8789f';
+        fc.beginPath(); fc.ellipse(p.x, p.y, p.r, p.r * .85, 0, 0, 6.28); fc.fill();
+      } else {
+        p.x += p.vx; p.y += p.vy; p.vx *= .965; p.vy = p.vy * .965 + .05; p.rot += p.vr; p.life -= p.d;
+        if (p.life <= 0) { parts.splice(q, 1); continue; }
+        fc.save(); fc.translate(p.x, p.y); fc.rotate(p.rot); fc.globalAlpha = Math.min(1, p.life * 1.5) * .85; fc.fillStyle = '#d9a95c';
+        fc.beginPath(); fc.ellipse(0, 0, p.l, p.l * .38, 0, 0, 6.28); fc.fill(); fc.restore();
+      }
+    }
+    fc.globalAlpha = 1;
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  frame();
+
+  /* ---------- open invitation ---------- */
+  var audio = null, soundBtn = $('#soundBtn');
+  if (C.music) {
+    audio = new Audio(C.music); audio.loop = true; audio.volume = .6;
+    soundBtn.hidden = false;
+    soundBtn.onclick = function () {
+      if (audio.paused) { audio.play(); soundBtn.querySelector('span').textContent = 'Sound on'; soundBtn.setAttribute('aria-pressed', 'true'); }
+      else { audio.pause(); soundBtn.querySelector('span').textContent = 'Sound off'; soundBtn.setAttribute('aria-pressed', 'false'); }
+    };
+  }
+  $('#openBtn').addEventListener('click', function () {
+    var sp = $('#splash');
+    if (sp.classList.contains('opening')) return;
+    sp.classList.add('opening');
+    if (!reduce) burst();
+    if (audio) audio.play().catch(function () { soundBtn.querySelector('span').textContent = 'Sound off'; });
+    setTimeout(function () { document.body.classList.remove('locked'); document.body.classList.add('opened'); sp.classList.add('gone'); }, 900);
+    setTimeout(function () { sp.style.display = 'none'; }, 2400);
+  });
+  if (location.hash === '#open') $('#openBtn').click();
+})();

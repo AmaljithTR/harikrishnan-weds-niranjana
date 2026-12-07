@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Harikrishnan &amp; Niranjana — Wedding Invitation</title>
+<meta name="description" content="You are warmly invited to celebrate the wedding of Harikrishnan and Niranjana.">
+<meta property="og:title" content="Harikrishnan &amp; Niranjana — Wedding Invitation">
+<meta property="og:description" content="Together with our families, we joyfully invite you to celebrate our union.">
+<meta property="og:image" content="images/photo-04.jpg">
+<meta name="theme-color" content="#170b1f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Great+Vibes&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="locked">
+
+<!-- reusable SVG pieces -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="lotus" viewBox="0 0 64 48">
+      <g fill="currentColor">
+        <path d="M32 4c7 7 10 15 8 25-3 5-6 8-8 9-2-1-5-4-8-9-2-10 1-18 8-25z"/>
+        <path d="M13 12c9 2 16 8 19 18-4 4-8 6-12 6-5-4-8-12-7-24z" opacity=".85"/>
+        <path d="M51 12c1 12-2 20-7 24-4 0-8-2-12-6 3-10 10-16 19-18z" opacity=".85"/>
+        <path d="M3 24c8 0 15 4 20 12-3 3-7 4-11 3-6-3-9-8-9-15z" opacity=".65"/>
+        <path d="M61 24c0 7-3 12-9 15-4 1-8 0-11-3 5-8 12-12 20-12z" opacity=".65"/>
+        <circle cx="32" cy="43" r="2.4"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<canvas id="mesh" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<!-- ============ SPLASH ============ -->
+<section id="splash" aria-label="Invitation cover">
+  <div class="splash-inner">
+    <p class="eyebrow s-in" style="--d:.2s">The Wedding Celebration</p>
+    <div class="mandala-wrap s-in" style="--d:.5s" id="splashMandala">
+      <svg class="mandala" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">
+        <g class="m-rays">
+          <path d="M100 6v16M100 178v16M6 100h16M178 100h16M33 33l11 11M156 156l11 11M167 33l-11 11M44 156l-11 11"/>
+        </g>
+        <circle cx="100" cy="100" r="68" opacity=".7"/>
+        <circle cx="100" cy="100" r="58" opacity=".45"/>
+        <g class="m-star">
+          <rect x="60" y="60" width="80" height="80" rx="2"/>
+          <rect x="60" y="60" width="80" height="80" rx="2" transform="rotate(45 100 100)"/>
+          <circle cx="100" cy="100" r="34" opacity=".6"/>
+        </g>
+        <g class="m-petals">
+          <path d="M100 100C112 78 108 56 100 46 92 56 88 78 100 100z"/>
+          <path d="M100 100C122 112 144 108 154 100 144 92 122 88 100 100z"/>
+          <path d="M100 100C88 122 92 144 100 154 108 144 112 122 100 100z"/>
+          <path d="M100 100C78 88 56 92 46 100 56 108 78 112 100 100z"/>
+        </g>
+        <circle cx="100" cy="100" r="4" fill="currentColor" stroke="none"/>
+      </svg>
+    </div>
+    <h1 class="script splash-names s-in" style="--d:.8s">
+      <span id="spGroom"></span> &amp;<br><span id="spBride"></span>
+    </h1>
+    <div class="divider s-in" style="--d:1.1s"><i></i><svg><use href="#lotus"/></svg><i></i></div>
+    <button id="openBtn" class="btn-open s-in" style="--d:1.3s" type="button">Open Invitation</button>
+  </div>
+</section>
+
+<!-- ============ HERO ============ -->
+<header id="hero">
+  <div class="hero-inner">
+    <div class="om h-in" style="--d:0s" aria-hidden="true">ॐ</div>
+    <div class="hero-rule h-in" style="--d:.1s"></div>
+    <p class="eyebrow h-in" style="--d:.2s">Wedding Celebration</p>
+    <h2 class="script hero-names">
+      <span class="wipe" id="heroNames"></span>
+    </h2>
+    <p class="date-pill h-in" id="heroDate" style="--d:1.3s" hidden></p>
+    <p class="invite-line h-in" style="--d:1.5s">Together with our families, we joyfully invite<br>you to celebrate our union</p>
+    <div class="divider h-in" style="--d:1.7s"><i></i><svg><use href="#lotus"/></svg><i></i></div>
+    <div class="scroll-cue h-in" style="--d:2s"><span>↓</span>Scroll to explore</div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ COUPLE ============ -->
+  <section class="sec" id="couple">
+    <div class="divider reveal"><i></i><svg><use href="#lotus"/></svg><i></i></div>
+    <h2 class="h2 reveal">The Couple</h2>
+    <p class="sub reveal">Two families, many traditions, one timeless celebration.</p>
+    <div class="couple-grid" id="coupleGrid"></div>
+    <p class="sub italic reveal">Bound by blessings, music, and sacred vows under one sky.</p>
+  </section>
+
+  <!-- ============ EVENTS ============ -->
+  <section class="sec" id="events">
+    <p class="eyebrow reveal">Wedding Events</p>
+    <h2 class="h2 reveal">Celebration Schedule</h2>
+    <p class="sub reveal">Every ritual, every moment — beautifully planned for family and friends.</p>
+    <div class="divider big reveal"><i></i><svg><use href="#lotus"/></svg><i></i></div>
+    <div class="events-grid" id="eventsGrid"></div>
+  </section>
+
+  <!-- ============ COUNTDOWN ============ -->
+  <section class="sec glow" id="countdown" hidden>
+    <p class="eyebrow reveal">Sacred Muhurat</p>
+    <h2 class="h2 reveal">Countdown to the Big Day</h2>
+    <p class="sub reveal">The auspicious moment is getting closer.</p>
+    <div class="cd-grid reveal">
+      <div class="cd"><b id="cdD">0</b><span>Days</span></div>
+      <div class="cd"><b id="cdH">0</b><span>Hours</span></div>
+      <div class="cd"><b id="cdM">0</b><span>Minutes</span></div>
+      <div class="cd"><b id="cdS">0</b><span>Seconds</span></div>
+    </div>
+    <div class="divider reveal"><i></i><svg><use href="#lotus"/></svg><i></i></div>
+  </section>
+
+  <!-- ============ GALLERY ============ -->
+  <section class="sec" id="gallery">
+    <p class="eyebrow reveal">Captured Chapters</p>
+    <h2 class="h2 reveal">Memories in Bloom</h2>
+    <p class="sub reveal">A glimpse of moments leading to our celebration.</p>
+    <div class="divider reveal"><i></i><svg><use href="#lotus"/></svg><i></i></div>
+    <div class="gallery" id="galleryGrid"></div>
+  </section>
+
+  <!-- ============ VIDEO ============ -->
+  <section class="sec" id="video" hidden>
+    <p class="eyebrow reveal">Our Story</p>
+    <h2 class="h2 reveal">A Special Glimpse</h2>
+    <p class="sub reveal">A special glimpse of the moments that led us here.</p>
+    <div class="divider reveal"><i></i><svg><use href="#lotus"/></svg><i></i></div>
+    <div class="video-frame reveal"><iframe id="videoFrame" title="Our story" loading="lazy" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>
+  </section>
+
+  <!-- ============ VENUE ============ -->
+  <section class="sec" id="venue" hidden>
+    <p class="eyebrow reveal">Venue Guide</p>
+    <h2 class="h2 reveal">Venue &amp; Travel</h2>
+    <p class="sub reveal">Save the date and arrive with ease.</p>
+    <div class="tabs reveal" id="venueTabs"></div>
+    <div class="venue-card reveal">
+      <h3 id="vName"></h3>
+      <p id="vAddr"></p>
+      <div class="map"><iframe id="vMap" title="Venue map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      <a class="btn-gold" id="vDir" target="_blank" rel="noopener">Get Directions</a>
+      <div class="notes" id="vNotes" hidden><h4>Travel Notes</h4><ul id="vNotesList"></ul></div>
+    </div>
+  </section>
+
+  <!-- ============ RSVP ============ -->
+  <section class="sec" id="rsvp">
+    <p class="eyebrow reveal">Kindly Respond</p>
+    <h2 class="h2 reveal">RSVP</h2>
+    <p class="sub reveal">Your presence would mean the world to us.</p>
+    <form class="rsvp-card reveal" id="rsvpForm" autocomplete="off">
+      <div class="choice">
+        <button type="button" class="on" data-v="accept">Joyfully Accept</button>
+        <button type="button" data-v="decline">Regretfully Decline</button>
+      </div>
+      <label for="rName">Your name</label>
+      <input id="rName" placeholder="Enter your name" maxlength="60">
+      <label for="rMsg">Message</label>
+      <textarea id="rMsg" rows="3" placeholder="Blessings for the couple" maxlength="400"></textarea>
+      <div class="rsvp-actions">
+        <button type="submit" class="btn-open" id="rSend" disabled>Send RSVP</button>
+        <button type="button" class="btn-wa" id="rShare">Share on WhatsApp</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============ LIVE ============ -->
+  <section class="sec" id="live" hidden>
+    <div class="live-card reveal">
+      <p class="eyebrow"><span class="dot"></span>Live Stream</p>
+      <div class="divider small"><i></i><svg><use href="#lotus"/></svg><i></i></div>
+      <h2 class="h2">Watch Live</h2>
+      <p class="sub">Can't make it in person? Join us virtually as we celebrate this beautiful moment together.</p>
+      <a class="btn-open" id="liveBtn" target="_blank" rel="noopener">Join Live Stream</a>
+      <p class="tiny">The live stream will begin 30 minutes before the ceremony.</p>
+    </div>
+  </section>
+
+  <!-- ============ SHARE ============ -->
+  <section class="sec glow-soft" id="share">
+    <p class="eyebrow reveal">Spread the Joy</p>
+    <h2 class="h2 reveal">Share This Invitation</h2>
+    <p class="sub reveal">Let your loved ones know about our special day.</p>
+    <div class="divider reveal"><i></i><svg><use href="#lotus"/></svg><i></i></div>
+    <div class="share-row reveal">
+      <button class="chip wa" id="shWA" type="button">WhatsApp</button>
+      <button class="chip" id="shCal" type="button" hidden>Add to Calendar</button>
+      <button class="chip" id="shCopy" type="button">Copy Link</button>
+    </div>
+  </section>
+</main>
+
+<footer id="footer">
+  <div class="footer-bg" id="footerBg"></div>
+  <div class="footer-inner">
+    <div class="divider big"><i></i><svg><use href="#lotus"/></svg><i></i></div>
+    <p class="eyebrow">With Gratitude</p>
+    <h2 class="script foot-names" id="footNames"></h2>
+    <p class="foot-date" id="footDate" hidden></p>
+    <p class="hashtag" id="hashtag"></p>
+  </div>
+</footer>
+
+<button id="soundBtn" class="sound" type="button" hidden aria-pressed="true">♪ <span>Sound on</span></button>
+<div id="lightbox" class="lightbox" hidden>
+  <button class="lb-close" aria-label="Close">×</button>
+  <button class="lb-nav prev" aria-label="Previous">‹</button>
+  <img alt="">
+  <button class="lb-nav next" aria-label="Next">›</button>
+</div>
+<div id="toast" class="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
