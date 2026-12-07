@@ -160,29 +160,7 @@
       $('#cdS').textContent = s % 60;
     };
     tick(); setInterval(tick, 1000);
-    $('#shCal').hidden = false;
   }
-
-  /* ---------- share ---------- */
-  var pageUrl = location.href.split('#')[0];
-  function toast(t) { var el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, 2200); }
-  function wa(text, to) { window.open('https://wa.me/' + (to || '') + '?text=' + encodeURIComponent(text), '_blank', 'noopener'); }
-  var inviteText = 'You are warmly invited to the wedding of ' + coupleNames + '. ' + (C.dateLabel ? C.dateLabel + '. ' : '') + pageUrl;
-  $('#shWA').onclick = function () { wa(inviteText); };
-  $('#shCopy').onclick = function () {
-    if (navigator.clipboard) navigator.clipboard.writeText(pageUrl).then(function () { toast('Link copied'); }, function () { toast(pageUrl); });
-    else toast(pageUrl);
-  };
-  $('#shCal').onclick = function () {
-    var f = function (d) { return d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'; };
-    var end = C.weddingEnd ? new Date(C.weddingEnd) : new Date(weddingDate.getTime() + 2 * 3600e3);
-    var ev0 = evs[0] || {}, loc = [ev0.venueName, ev0.venue].filter(Boolean).join(', ').replace(/,/g, '\\,');
-    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'DTSTART:' + f(weddingDate), 'DTEND:' + f(end),
-      'SUMMARY:Wedding of ' + coupleNames, 'LOCATION:' + loc, 'DESCRIPTION:' + pageUrl, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-    a.download = 'wedding-invitation.ics'; a.click();
-  };
 
   /* ---------- contact ---------- */
   var ct = C.contact || {};
@@ -205,7 +183,6 @@
     nameEl.value = sGet('wish:name') || ''; msgEl.value = sGet('wish:draft') || '';
     nameEl.addEventListener('input', function () { sSet('wish:name', nameEl.value); });
     msgEl.addEventListener('input', function () { sSet('wish:draft', msgEl.value); });
-    if (!endpoint) btn.textContent = 'Send Wishes via WhatsApp';
 
     function post(payload) {
       /* text/plain avoids a CORS preflight, which Apps Script does not answer */
@@ -260,11 +237,7 @@
         status.textContent = !name ? 'Add your name to send your wishes.' : 'Write a few words before sending.';
         (!name ? nameEl : msgEl).focus(); return;
       }
-      if (!endpoint) {
-        wa('Wishes for ' + coupleNames + ' from ' + name + ':\n\n' + message, C.wishesWhatsapp || (C.contact && C.contact.whatsapp));
-        status.textContent = 'WhatsApp opened with your wishes. Tap send there to deliver them.';
-        return;
-      }
+      if (!endpoint) { status.textContent = 'Wishes can’t be sent right now. Please try again later.'; return; }
       btn.disabled = true; status.textContent = 'Sending…';
       post({ name: name, message: message }).then(function (res) {
         if (!res || !res.ok) throw new Error();

@@ -20,5 +20,5 @@ contact person, music, gallery photos and the wishes sheet link.
 3. **Deploy > New deployment > Web app**. Execute as **Me**, access **Anyone**. Deploy and authorise.
 4. Copy the Web app URL (ends in `/exec`) into `wishesEndpoint` in `config.js`, commit and push.
 
-Until `wishesEndpoint` is set, "Send Wishes" opens WhatsApp to the contact number instead.
+Wishes are saved in the sheet and shown on the page (latest 6, with a "Show all" button).
 To hide a wish, type `FALSE` in its `approved` cell. Guests can like wishes; likes are counted in the `likes` column.
