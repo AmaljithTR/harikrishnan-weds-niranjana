@@ -60,7 +60,15 @@ window.INVITE = {
   videoUrl: "",             // YouTube link for the "A Special Glimpse" section
   liveUrl: "",              // live-stream link for the "Watch Live" card
   music: "audio/music.mp3",                // path to an audio file, e.g. "audio/song.mp3"
-  rsvpWhatsApp: "",         // couple's number with country code, no + or spaces, e.g. "919XXXXXXXXX"
+
+  /* "Get in touch" card */
+  contact: { name: "Anilkumar G", phone: "+919446493573", whatsapp: "919446493573", display: "+91 94464 93573" },
+
+  /* Wishes & Blessings. Paste the Google Apps Script web app URL (ends in /exec) here
+     to save wishes in your Google Sheet and show them on the page.
+     While it is empty, "Send Wishes" opens WhatsApp to the number below instead. */
+  wishesEndpoint: "",
+  wishesWhatsapp: "919446493573",
 
   gallery: [
     "images/photo-01.jpg", "images/photo-02.jpg", "images/photo-03.jpg",

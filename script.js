@@ -163,26 +163,12 @@
     $('#shCal').hidden = false;
   }
 
-  /* ---------- rsvp & share ---------- */
-  var status = 'accept', pageUrl = location.href.split('#')[0];
-  var name = $('#rName'), msg = $('#rMsg'), send = $('#rSend');
+  /* ---------- share ---------- */
+  var pageUrl = location.href.split('#')[0];
   function toast(t) { var el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, 2200); }
   function wa(text, to) { window.open('https://wa.me/' + (to || '') + '?text=' + encodeURIComponent(text), '_blank', 'noopener'); }
-  $('.choice').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    status = b.dataset.v;
-    [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
-  });
-  name.addEventListener('input', function () { send.disabled = !name.value.trim(); });
-  $('#rsvpForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (!name.value.trim()) return;
-    var t = (status === 'accept' ? '✅ ' + name.value.trim() + ' joyfully accepts' : '🙏 ' + name.value.trim() + ' regretfully declines') +
-      ' the invitation to the wedding of ' + coupleNames + '.' + (msg.value.trim() ? '\n\n“' + msg.value.trim() + '”' : '');
-    wa(t, C.rsvpWhatsApp);
-  });
   var inviteText = 'You are warmly invited to the wedding of ' + coupleNames + '. ' + (C.dateLabel ? C.dateLabel + '. ' : '') + pageUrl;
-  $('#rShare').onclick = $('#shWA').onclick = function () { wa(inviteText); };
+  $('#shWA').onclick = function () { wa(inviteText); };
   $('#shCopy').onclick = function () {
     if (navigator.clipboard) navigator.clipboard.writeText(pageUrl).then(function () { toast('Link copied'); }, function () { toast(pageUrl); });
     else toast(pageUrl);
@@ -190,12 +176,106 @@
   $('#shCal').onclick = function () {
     var f = function (d) { return d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'; };
     var end = C.weddingEnd ? new Date(C.weddingEnd) : new Date(weddingDate.getTime() + 2 * 3600e3);
+    var ev0 = evs[0] || {}, loc = [ev0.venueName, ev0.venue].filter(Boolean).join(', ').replace(/,/g, '\\,');
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'DTSTART:' + f(weddingDate), 'DTEND:' + f(end),
-      'SUMMARY:Wedding of ' + coupleNames, 'DESCRIPTION:' + pageUrl, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      'SUMMARY:Wedding of ' + coupleNames, 'LOCATION:' + loc, 'DESCRIPTION:' + pageUrl, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
     a.download = 'wedding-invitation.ics'; a.click();
   };
+
+  /* ---------- contact ---------- */
+  var ct = C.contact || {};
+  if (ct.phone) {
+    $('#cName').textContent = ct.name || 'Enquiries';
+    $('#cNum').textContent = ct.display || ct.phone;
+    $('#cCall').href = 'tel:' + ct.phone;
+    $('#cCall').setAttribute('aria-label', 'Call ' + (ct.name || ''));
+    $('#cWa').href = 'https://wa.me/' + (ct.whatsapp || String(ct.phone).replace(/\D/g, ''));
+    $('#cWa').setAttribute('aria-label', 'WhatsApp ' + (ct.name || ''));
+  } else { $('#contact').hidden = true; }
+
+  /* ---------- wishes & blessings ---------- */
+  (function () {
+    var endpoint = C.wishesEndpoint, SHOW = 6, all = [], expanded = false;
+    var form = $('#wishForm'), nameEl = $('#wName'), msgEl = $('#wMsg'), btn = $('#wSend'),
+        status = $('#wStatus'), list = $('#wList'), count = $('#wCount'), more = $('#wMore');
+    function sGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function sSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    nameEl.value = sGet('wish:name') || ''; msgEl.value = sGet('wish:draft') || '';
+    nameEl.addEventListener('input', function () { sSet('wish:name', nameEl.value); });
+    msgEl.addEventListener('input', function () { sSet('wish:draft', msgEl.value); });
+    if (!endpoint) btn.textContent = 'Send Wishes via WhatsApp';
+
+    function post(payload) {
+      /* text/plain avoids a CORS preflight, which Apps Script does not answer */
+      return fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+        .then(function (r) { return r.json(); });
+    }
+    function fmt(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); }
+    /* built with textContent so a guest's text is never treated as HTML */
+    function card(w) {
+      var li = document.createElement('li'); li.className = 'wish';
+      var n = document.createElement('p'); n.className = 'wish-name'; n.textContent = w.name;
+      var m = document.createElement('p'); m.className = 'wish-msg'; m.textContent = w.message;
+      var foot = document.createElement('div'); foot.className = 'wish-foot';
+      var date = document.createElement('span'); date.textContent = fmt(w.time);
+      var like = document.createElement('button'); like.type = 'button'; like.className = 'wish-like';
+      var liked = sGet('liked:' + w.id) === '1', likes = Number(w.likes) || 0;
+      function paint() {
+        like.textContent = (liked ? '♥ ' : '♡ ') + likes;
+        like.setAttribute('aria-pressed', liked ? 'true' : 'false');
+        like.setAttribute('aria-label', (liked ? 'Liked' : 'Like') + ' this blessing, ' + likes + ' likes');
+      }
+      paint();
+      like.addEventListener('click', function () {
+        if (liked) return;
+        liked = true; likes += 1; paint(); sSet('liked:' + w.id, '1');
+        post({ action: 'like', id: w.id }).catch(function () {});
+      });
+      foot.appendChild(date); foot.appendChild(like);
+      li.appendChild(n); li.appendChild(m); li.appendChild(foot);
+      return li;
+    }
+    function draw() {
+      list.textContent = '';
+      (expanded ? all : all.slice(0, SHOW)).forEach(function (w) { list.appendChild(card(w)); });
+      more.hidden = expanded || all.length <= SHOW;
+      more.textContent = 'Show all ' + all.length + ' blessings';
+    }
+    more.addEventListener('click', function () { expanded = true; draw(); });
+    function load() {
+      if (!endpoint) return;
+      fetch(endpoint).then(function (r) { return r.json(); }).then(function (data) {
+        all = (data && data.wishes) || [];
+        count.hidden = false;
+        count.textContent = !all.length ? 'Be the first to send your wishes' : (all.length === 1 ? '✦ 1 blessing received' : '✦ ' + all.length + ' blessings received');
+        draw();
+      }).catch(function () { count.hidden = false; count.textContent = 'Wishes couldn’t load. Check your connection and refresh the page.'; });
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = nameEl.value.trim(), message = msgEl.value.trim();
+      if (!name || !message) {
+        status.textContent = !name ? 'Add your name to send your wishes.' : 'Write a few words before sending.';
+        (!name ? nameEl : msgEl).focus(); return;
+      }
+      if (!endpoint) {
+        wa('Wishes for ' + coupleNames + ' from ' + name + ':\n\n' + message, C.wishesWhatsapp || (C.contact && C.contact.whatsapp));
+        status.textContent = 'WhatsApp opened with your wishes. Tap send there to deliver them.';
+        return;
+      }
+      btn.disabled = true; status.textContent = 'Sending…';
+      post({ name: name, message: message }).then(function (res) {
+        if (!res || !res.ok) throw new Error();
+        msgEl.value = ''; sSet('wish:draft', '');
+        status.textContent = 'Thank you! Your wishes have been sent.';
+        expanded = false; load();
+      }).catch(function () { status.textContent = 'Your wishes didn’t send. Check your connection and try again.'; })
+        .then(function () { btn.disabled = false; });
+    });
+    load();
+  })();
 
   /* ---------- scroll reveal ---------- */
   var io = new IntersectionObserver(function (es) {
