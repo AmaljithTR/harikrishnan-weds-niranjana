@@ -44,16 +44,6 @@ window.INVITE = {
       venue: "Open the map link for the venue location",
       mapQuery: "",
       mapLink: "https://share.google/5SLRmVBuXoli7eqce"
-    },
-    {
-      type: "reception",
-      tag: "Grand Celebration",
-      title: "Reception",
-      desc: "An evening of dining, music and celebrating the newlyweds.",
-      when: "Tuesday, 2 February 2027 · 7:00 PM onwards",
-      venue: "Open the map link for the venue location",
-      mapQuery: "",
-      mapLink: "https://share.google/4Amd1aJBQCwn1Leq8"
     }
   ],
 

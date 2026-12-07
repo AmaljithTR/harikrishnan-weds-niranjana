@@ -82,6 +82,7 @@
   if (venues.length) {
     $('#venue').hidden = false;
     var tabs = $('#venueTabs');
+    tabs.hidden = venues.length < 2;
     tabs.innerHTML = venues.map(function (v, i) { return '<button type="button" data-i="' + i + '" class="' + (i ? '' : 'on') + '">' + esc(v.title) + '<br>' + esc(v.when) + '</button>'; }).join('');
     var setVenue = function (i) {
       var v = venues[i];
