@@ -41,15 +41,43 @@
   var evs = C.events || [];
   function dirLink(e) { return e.mapLink || (e.mapQuery ? 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(e.mapQuery) : ''); }
   var eg = $('#eventsGrid');
-  if (evs.length < 3) eg.classList.add('few');
-  eg.innerHTML = evs.map(function (e, i) {
-    var link = dirLink(e);
-    var dir = link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">Get Directions →</a>' : '';
-    return '<article class="ev" style="--r:' + (i % 2 ? -3 : 3) + 'deg;transition-delay:' + (i * .12) + 's">' +
-      '<div class="ev-head"><div class="ev-ic">' + (icons[e.type] || icons.celebration) + '</div><span>' + esc(e.tag) + '</span></div>' +
-      '<h3>' + esc(e.title) + '</h3><p class="d">' + esc(e.desc) + '</p>' +
-      '<p class="w">' + esc(e.when) + '<br>' + esc(e.venue) + '</p>' + dir + '</article>';
-  }).join('');
+  function dateParts(iso) {
+    var d = new Date(iso), tz = { timeZone: 'Asia/Kolkata' };
+    return {
+      day: d.toLocaleString('en-IN', Object.assign({ day: 'numeric' }, tz)),
+      mon: d.toLocaleString('en-US', Object.assign({ month: 'long' }, tz)),
+      yr: d.toLocaleString('en-US', Object.assign({ year: 'numeric' }, tz)),
+      dow: d.toLocaleString('en-US', Object.assign({ weekday: 'long' }, tz))
+    };
+  }
+  if (evs.length === 1 && evs[0].start) {
+    var e0 = evs[0], dp = dateParts(e0.start), dl = dirLink(e0);
+    $('#evEyebrow').textContent = 'Save the Date';
+    $('#evTitle').textContent = e0.title;
+    $('#evSub').textContent = 'We would be honoured by your presence as we begin our new journey together.';
+    eg.className = 'events-grid solo';
+    eg.innerHTML = '<article class="ev solo-card" style="--r:0deg">' +
+      '<div class="solo-date"><span class="dow">' + esc(dp.dow) + '</span><b>' + esc(dp.day) + '</b><span class="mon">' + esc(dp.mon) + '</span><span class="yr">' + esc(dp.yr) + '</span></div>' +
+      '<div class="solo-body">' +
+        '<div class="ev-head"><div class="ev-ic">' + (icons[e0.type] || icons.celebration) + '</div><span>' + esc(e0.tag) + '</span></div>' +
+        '<p class="d">' + esc(e0.desc) + '</p>' +
+        '<dl class="facts">' +
+          (e0.timeLabel ? '<div><dt>Time</dt><dd>' + esc(e0.timeLabel) + '</dd></div>' : '') +
+          (e0.venueName ? '<div><dt>Venue</dt><dd>' + esc(e0.venueName) + '<small>' + esc(e0.venue || '') + '</small></dd></div>' : '') +
+        '</dl>' +
+        (dl ? '<a href="' + esc(dl) + '" target="_blank" rel="noopener">Get Directions →</a>' : '') +
+      '</div></article>';
+  } else {
+    if (evs.length < 3) eg.classList.add('few');
+    eg.innerHTML = evs.map(function (e, i) {
+      var link = dirLink(e);
+      var dir = link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">Get Directions →</a>' : '';
+      return '<article class="ev" style="--r:' + (i % 2 ? -3 : 3) + 'deg;transition-delay:' + (i * .12) + 's">' +
+        '<div class="ev-head"><div class="ev-ic">' + (icons[e.type] || icons.celebration) + '</div><span>' + esc(e.tag) + '</span></div>' +
+        '<h3>' + esc(e.title) + '</h3><p class="d">' + esc(e.desc) + '</p>' +
+        '<p class="w">' + esc(e.when || e.timeLabel || '') + '<br>' + esc(e.venueName || e.venue || '') + '</p>' + dir + '</article>';
+    }).join('');
+  }
 
   /* ---------- gallery ---------- */
   $('#galleryGrid').innerHTML = C.gallery.map(function (src, i) {
@@ -81,18 +109,18 @@
   var venues = evs.filter(function (e) { return e.mapQuery || e.mapLink; });
   if (venues.length) {
     $('#venue').hidden = false;
-    var tabs = $('#venueTabs');
-    tabs.hidden = venues.length < 2;
-    tabs.innerHTML = venues.map(function (v, i) { return '<button type="button" data-i="' + i + '" class="' + (i ? '' : 'on') + '">' + esc(v.title) + '<br>' + esc(v.when) + '</button>'; }).join('');
+    var tabs = $('#venueTabs'), single = venues.length < 2;
+    tabs.hidden = single;
+    if (!single) tabs.innerHTML = venues.map(function (v, i) { return '<button type="button" data-i="' + i + '" class="' + (i ? '' : 'on') + '">' + esc(v.title) + '</button>'; }).join('');
     var setVenue = function (i) {
       var v = venues[i];
-      $('#vName').textContent = v.title;
-      $('#vAddr').textContent = v.venue;
+      $('#vName').textContent = single ? (v.venueName || v.title) : v.title + ' · ' + (v.venueName || '');
+      $('#vAddr').textContent = v.venue || '';
       var mapBox = $('.map');
       mapBox.hidden = !v.mapQuery;
       if (v.mapQuery) $('#vMap').src = 'https://www.google.com/maps?q=' + encodeURIComponent(v.mapQuery) + '&output=embed';
       $('#vDir').href = dirLink(v);
-      [].forEach.call(tabs.children, function (b, k) { b.classList.toggle('on', k === i); });
+      if (!single) [].forEach.call(tabs.children, function (b, k) { b.classList.toggle('on', k === i); });
     };
     tabs.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setVenue(+b.dataset.i); });
     setVenue(0);

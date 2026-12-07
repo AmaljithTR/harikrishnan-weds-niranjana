@@ -39,10 +39,12 @@ window.INVITE = {
       type: "ceremony",
       tag: "Sacred Vows",
       title: "Wedding Ceremony",
-      desc: "Sacred mantras, blessings and the beginning of a new journey.",
-      when: "Sunday, 31 January 2027 · 11:50 AM – 12:30 PM",
-      venue: "Open the map link for the venue location",
-      mapQuery: "",
+      desc: "Sacred mantras, blessings and the beginning of a new journey together.",
+      start: "2027-01-31T11:50:00+05:30",   // used for the date block
+      timeLabel: "11:50 AM – 12:30 PM",
+      venueName: "Bolgatty Event Centre",
+      venue: "Goshree Vallarpadam Brg, Near Lulu International Convention Center, Bolgatty, Ernakulam, Keralam 682504",
+      mapQuery: "Bolgatty Event Centre, X7P8+26G, Goshree Vallarpadam Brg, Near Lulu International Convention Center, Bolgatty, Ernakulam, Keralam 682504",
       mapLink: "https://share.google/5SLRmVBuXoli7eqce"
     }
   ],
