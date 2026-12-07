@@ -22,7 +22,6 @@
   var archSVG = '<svg viewBox="0 0 120 170" fill="none" aria-hidden="true"><path d="M8 168V62C8 30 30 6 60 6s52 24 52 56v106" stroke="#e1b660" stroke-width="2.4" stroke-linecap="round"/><circle cx="60" cy="6" r="4" fill="#e1b660"/><circle cx="8" cy="160" r="3.4" fill="#e1b660"/><circle cx="112" cy="160" r="3.4" fill="#e1b660"/></svg>';
   function person(p, label, rot) {
     var meta = '';
-    if (p.sibling) meta += '<p><b>Sibling</b>' + esc(p.sibling) + '</p>';
     if (p.address) meta += '<p><b>Residence</b>' + esc(p.address) + '</p>';
     return '<article class="person" style="--r:' + rot + 'deg">' +
       '<div class="arch"><img src="' + esc(p.photo) + '" alt="' + esc(p.full) + '" loading="lazy">' + archSVG + '</div>' +
@@ -31,6 +30,13 @@
       (meta ? '<div class="meta">' + meta + '</div>' : '') + '</article>';
   }
   $('#coupleGrid').innerHTML = person(C.groom, 'Son of', -6) + person(C.bride, 'Daughter of', 6);
+
+  if (C.sharing && C.sharing.names && C.sharing.names.length) {
+    $('#sharing').hidden = false;
+    $('#shLabel').textContent = C.sharing.label || '';
+    $('#shLead').textContent = C.sharing.lead || '';
+    $('#shNames').textContent = C.sharing.names.join(' · ');
+  }
 
   /* ---------- events ---------- */
   var icons = {

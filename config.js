@@ -7,7 +7,6 @@ window.INVITE = {
     short: "Harikrishnan",
     full: "A Harikrishnan",
     parents: "Anilkumar G & Manju G Menon",
-    sibling: "Devika A Menon",
     address: "Kookampara House, Desom P.O, Aluva 683102",
     photo: "images/groom.jpg"
   },
@@ -15,9 +14,15 @@ window.INVITE = {
     short: "Niranjana",
     full: "Niranjana Sreekumar",
     parents: "P G Sreekumar & Manju Sreekumar",
-    sibling: "",
     address: "204, Nagarjuna Pearl Bay Apartment, Puthiya Road, Kadavanthra",
     photo: "images/bride.jpg"
+  },
+
+  /* "Sharing the happiness" block, shown under the couple cards */
+  sharing: {
+    label: "Sharing the happiness",
+    lead: "With Love",
+    names: ["Devika A Menon"]
   },
 
   hashtag: "#HarikrishnanNiranjanaWedding",
