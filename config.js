@@ -67,7 +67,7 @@ window.INVITE = {
   /* Wishes & Blessings. Paste the Google Apps Script web app URL (ends in /exec) here
      to save wishes in your Google Sheet and show them on the page.
      While it is empty, "Send Wishes" opens WhatsApp to the number below instead. */
-  wishesEndpoint: "",
+  wishesEndpoint: "https://script.google.com/macros/s/AKfycbwL0rzssURYyButpCvTjWlMeNA5y9c69Nypq2R1FEpAP4YmGtIQacmvoB7Y3aFqZQo_/exec",
   wishesWhatsapp: "919446493573",
 
   gallery: [
