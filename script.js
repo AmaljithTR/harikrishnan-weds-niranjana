@@ -336,54 +336,28 @@
   frame();
 
   /* ---------- open invitation ---------- */
-  var audio = null, soundBtn = $('#soundBtn'), soundLabel = soundBtn.querySelector('span'), wantSound = true, fade = null, canFade = false;
-  function setLabel(on) { soundLabel.textContent = on ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(on)); }
-  function stopFade() { clearInterval(fade); fade = null; }
-  /* iOS ignores audio.volume (it is always 1), so only fade where volume can really be set */
-  function fadeTo(v, done) {
-    stopFade();
-    if (!canFade) { if (done) done(); return; }
-    var guard = Date.now();
-    fade = setInterval(function () {
-      var d = v - audio.volume;
-      if (Math.abs(d) < .05 || Date.now() - guard > 1500) { audio.volume = v; stopFade(); if (done) done(); }
-      else audio.volume = Math.max(0, Math.min(1, audio.volume + (d > 0 ? .05 : -.05)));
-    }, 60);
-  }
+  var audio = null, soundBtn = $('#soundBtn'), soundLabel = soundBtn.querySelector('span'), playing = false, hiddenPause = false;
+  function setSound(on) { playing = on; soundLabel.textContent = on ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(on)); }
   function playMusic() {
-    stopFade();
-    if (canFade) audio.volume = 0;
-    var p = audio.play();
-    if (p && p.then) p.then(function () { if (wantSound) fadeTo(.6); }).catch(function () { wantSound = false; setLabel(false); });
-    else fadeTo(.6);
+    audio.volume = 0.6;
+    var pr = audio.play();
+    if (pr && pr.then) pr.then(function () { setSound(true); }).catch(function () { setSound(false); });
   }
-  function stopMusic() {
-    fadeTo(0, function () { if (!wantSound) audio.pause(); });
-  }
-  function toggleSound(e) {
-    if (e) e.preventDefault();
-    wantSound = !wantSound;
-    setLabel(wantSound);
-    if (wantSound) playMusic(); else stopMusic();
-  }
+  function pauseMusic() { audio.pause(); setSound(false); }
   if (C.music) {
     audio = new Audio(C.music); audio.loop = true; audio.preload = 'auto'; audio.setAttribute('playsinline', '');
-    try { audio.volume = .5; canFade = Math.abs(audio.volume - .5) < .01; } catch (err) { canFade = false; }
-    soundBtn.addEventListener('click', toggleSound);
+    soundBtn.addEventListener('click', function () { playing ? pauseMusic() : playMusic(); });
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden) audio.pause();
-      else if (wantSound && document.body.classList.contains('opened')) audio.play().catch(function () {});
+      if (document.hidden && playing) { pauseMusic(); hiddenPause = true; }
+      else if (!document.hidden && hiddenPause) { playMusic(); hiddenPause = false; }
     });
-    /* keep the button in step if the OS pauses or resumes the audio (calls, headphones, lock screen) */
-    audio.addEventListener('pause', function () { if (wantSound && !document.hidden && document.body.classList.contains('opened') && !audio.ended) { wantSound = false; setLabel(false); } });
-    audio.addEventListener('play', function () { if (!wantSound && document.body.classList.contains('opened')) { wantSound = true; setLabel(true); } });
   }
   $('#openBtn').addEventListener('click', function () {
     var sp = $('#splash');
     if (sp.classList.contains('opening')) return;
     sp.classList.add('opening');
     if (!reduce) burst();
-    if (audio) { soundBtn.hidden = false; wantSound = true; setLabel(true); playMusic(); }
+    if (audio) { soundBtn.hidden = false; playMusic(); }
     setTimeout(function () { document.body.classList.remove('locked'); document.body.classList.add('opened'); sp.classList.add('gone'); }, 900);
     setTimeout(function () { sp.style.display = 'none'; }, 2400);
   });
