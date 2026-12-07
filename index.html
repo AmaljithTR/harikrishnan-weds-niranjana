@@ -144,7 +144,22 @@
     <div class="venue-card reveal">
       <h3 id="vName"></h3>
       <p id="vAddr"></p>
-      <div class="map"><iframe id="vMap" title="Venue map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      <div class="map" id="mapBox">
+        <svg class="map-art" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="400" height="260" fill="#1d0f29"/>
+          <path d="M-10 190C60 170 90 205 160 190S270 140 330 165 410 150 420 140V270H-10z" fill="#2a1a45" opacity=".9"/>
+          <path d="M-10 60C40 40 80 75 140 60S240 20 300 45 380 30 420 20V-10H-10z" fill="#2a1a45" opacity=".9"/>
+          <g fill="none" stroke="#e8c27c" stroke-linecap="round">
+            <path d="M-10 118C60 100 120 140 200 122S330 96 420 118" stroke-width="3" opacity=".28"/>
+            <path d="M120 -10C132 60 100 120 130 180S150 250 160 270" stroke-width="2.2" opacity=".22"/>
+            <path d="M268 -10C250 50 296 100 270 160S300 240 290 270" stroke-width="2.2" opacity=".22"/>
+            <path d="M-10 84H420M-10 156H420M60 -10V270M210 -10V270M340 -10V270" stroke-width="1" opacity=".1"/>
+          </g>
+        </svg>
+        <div class="pin" aria-hidden="true"><i></i><svg viewBox="0 0 32 44"><path d="M16 1C8 1 1.5 7.4 1.5 15.3 1.5 26 16 43 16 43S30.5 26 30.5 15.3C30.5 7.4 24 1 16 1z" fill="#e8c27c" stroke="#fff3d6" stroke-width="1.5"/><circle cx="16" cy="15.5" r="5.4" fill="#2a1236"/></svg></div>
+        <div class="map-cap"><b id="mapCapName"></b><span id="mapCapSub"></span></div>
+        <iframe id="vMap" title="Venue map" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
       <a class="btn-gold" id="vDir" target="_blank" rel="noopener">Get Directions</a>
       <div class="notes" id="vNotes" hidden><h4>Travel Notes</h4><ul id="vNotesList"></ul></div>
     </div>

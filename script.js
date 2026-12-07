@@ -82,7 +82,7 @@
   /* ---------- gallery ---------- */
   $('#galleryGrid').innerHTML = C.gallery.map(function (src, i) {
     var feat = (i === 0 || i === 5) ? ' feat' : '';
-    return '<button type="button" class="' + feat.trim() + '" data-i="' + i + '" style="transition-delay:' + ((i % 5) * .08) + 's" aria-label="Open photo ' + (i + 1) + '"><img src="' + esc(src) + '" alt="Harikrishnan and Niranjana — photo ' + (i + 1) + '" loading="lazy"></button>';
+    return '<button type="button" class="' + feat.trim() + '" data-i="' + i + '" style="transition-delay:' + ((i % 5) * .08) + 's" aria-label="Open photo ' + (i + 1) + '"><img src="' + esc(src.replace('images/', 'images/thumbs/')) + '" alt="Harikrishnan and Niranjana — photo ' + (i + 1) + '" loading="lazy" decoding="async"></button>';
   }).join('');
   var lb = $('#lightbox'), lbImg = $('img', lb), cur = 0;
   function showLB(i) { cur = (i + C.gallery.length) % C.gallery.length; lbImg.src = C.gallery[cur]; lb.hidden = false; }
@@ -106,6 +106,18 @@
   if (C.liveUrl) { $('#live').hidden = false; $('#liveBtn').href = C.liveUrl; }
 
   /* ---------- venue ---------- */
+  /* live Google map fades in over the designed card, only if the host allows the embed */
+  var mapBlocked = false;
+  document.addEventListener('securitypolicyviolation', function (e) {
+    if (/frame|child/.test(e.violatedDirective)) { mapBlocked = true; $('#vMap').classList.remove('ok'); }
+  });
+  function loadMap(v) {
+    var f = $('#vMap'), q = v.mapLatLng ? v.mapLatLng.join(',') : v.mapQuery;
+    if (!q) return;
+    f.classList.remove('ok');
+    f.onload = function () { setTimeout(function () { if (!mapBlocked) f.classList.add('ok'); }, 250); };
+    f.src = 'https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&z=16&hl=en&output=embed';
+  }
   var venues = evs.filter(function (e) { return e.mapQuery || e.mapLink; });
   if (venues.length) {
     $('#venue').hidden = false;
@@ -116,9 +128,10 @@
       var v = venues[i];
       $('#vName').textContent = single ? (v.venueName || v.title) : v.title + ' · ' + (v.venueName || '');
       $('#vAddr').textContent = v.venue || '';
-      var mapBox = $('.map');
-      mapBox.hidden = !v.mapQuery;
-      if (v.mapQuery) $('#vMap').src = 'https://www.google.com/maps?q=' + encodeURIComponent(v.mapQuery) + '&output=embed';
+      $('#mapCapName').textContent = v.venueName || v.title;
+      var ll = v.mapLatLng;
+      $('#mapCapSub').textContent = ll ? ll[0].toFixed(4) + '°N · ' + ll[1].toFixed(4) + '°E' : '';
+      loadMap(v);
       $('#vDir').href = dirLink(v);
       if (!single) [].forEach.call(tabs.children, function (b, k) { b.classList.toggle('on', k === i); });
     };
@@ -186,7 +199,7 @@
 
   /* ---------- canvases ---------- */
   var mesh = $('#mesh'), mx = mesh.getContext('2d'), fx = $('#fx'), fc = fx.getContext('2d');
-  var W, H, dpr = Math.min(window.devicePixelRatio || 1, 2), nodes = [];
+  var W, H, dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 2), nodes = [];
   function size() {
     W = innerWidth; H = innerHeight;
     [mesh, fx].forEach(function (c) { c.width = W * dpr; c.height = H * dpr; });

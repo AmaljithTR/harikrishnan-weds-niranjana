@@ -45,6 +45,7 @@ window.INVITE = {
       venueName: "Bolgatty Event Centre",
       venue: "Goshree Vallarpadam Brg, Near Lulu International Convention Center, Bolgatty, Ernakulam, Keralam 682504",
       mapQuery: "Bolgatty Event Centre, X7P8+26G, Goshree Vallarpadam Brg, Near Lulu International Convention Center, Bolgatty, Ernakulam, Keralam 682504",
+      mapLatLng: [9.9850625, 76.265578125],   // decoded from plus code X7P8+26G
       mapLink: "https://share.google/5SLRmVBuXoli7eqce"
     }
   ],
