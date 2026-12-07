@@ -162,6 +162,22 @@
     tick(); setInterval(tick, 1000);
   }
 
+  /* ---------- share invitation ---------- */
+  var shareBtn = $('#share');
+  shareBtn.addEventListener('click', function () {
+    var url = location.href.split('#')[0];
+    var data = {
+      title: C.groom.short + ' weds ' + C.bride.short,
+      text: 'You\u2019re warmly invited to the wedding of ' + coupleNames + (C.dateLabel ? ' on ' + C.dateLabel.split(' \u00b7 ')[0] : '') + '.',
+      url: url
+    };
+    function flash(t) { shareBtn.textContent = t; setTimeout(function () { shareBtn.textContent = 'Share Invitation'; }, 2500); }
+    if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { flash('Link copied'); }, function () { flash(url); });
+    } else { flash(url); }
+  });
+
   /* ---------- contact ---------- */
   var ct = C.contact || {};
   if (ct.phone) {
