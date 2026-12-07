@@ -220,21 +220,39 @@
   frame();
 
   /* ---------- open invitation ---------- */
-  var audio = null, soundBtn = $('#soundBtn');
+  var audio = null, soundBtn = $('#soundBtn'), soundLabel = soundBtn.querySelector('span'), wantSound = true, fade = null;
+  function setLabel(on) { soundLabel.textContent = on ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(on)); }
+  function fadeTo(v, done) {
+    clearInterval(fade);
+    fade = setInterval(function () {
+      var d = v - audio.volume;
+      if (Math.abs(d) < .04) { audio.volume = v; clearInterval(fade); if (done) done(); }
+      else audio.volume = Math.max(0, Math.min(1, audio.volume + (d > 0 ? .04 : -.04)));
+    }, 60);
+  }
+  function playMusic() {
+    audio.volume = 0;
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () { wantSound = false; setLabel(false); });
+    fadeTo(.6);
+  }
   if (C.music) {
-    audio = new Audio(C.music); audio.loop = true; audio.volume = .6;
-    soundBtn.hidden = false;
+    audio = new Audio(C.music); audio.loop = true; audio.preload = 'auto';
     soundBtn.onclick = function () {
-      if (audio.paused) { audio.play(); soundBtn.querySelector('span').textContent = 'Sound on'; soundBtn.setAttribute('aria-pressed', 'true'); }
-      else { audio.pause(); soundBtn.querySelector('span').textContent = 'Sound off'; soundBtn.setAttribute('aria-pressed', 'false'); }
+      if (audio.paused) { wantSound = true; setLabel(true); playMusic(); }
+      else { wantSound = false; setLabel(false); fadeTo(0, function () { audio.pause(); }); }
     };
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) audio.pause();
+      else if (wantSound && document.body.classList.contains('opened')) audio.play().catch(function () {});
+    });
   }
   $('#openBtn').addEventListener('click', function () {
     var sp = $('#splash');
     if (sp.classList.contains('opening')) return;
     sp.classList.add('opening');
     if (!reduce) burst();
-    if (audio) audio.play().catch(function () { soundBtn.querySelector('span').textContent = 'Sound off'; });
+    if (audio) { soundBtn.hidden = false; setLabel(true); playMusic(); }
     setTimeout(function () { document.body.classList.remove('locked'); document.body.classList.add('opened'); sp.classList.add('gone'); }, 900);
     setTimeout(function () { sp.style.display = 'none'; }, 2400);
   });

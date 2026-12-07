@@ -51,7 +51,7 @@ window.INVITE = {
 
   videoUrl: "",             // YouTube link for the "A Special Glimpse" section
   liveUrl: "",              // live-stream link for the "Watch Live" card
-  music: "",                // path to an audio file, e.g. "audio/song.mp3"
+  music: "audio/music.mp3",                // path to an audio file, e.g. "audio/song.mp3"
   rsvpWhatsApp: "",         // couple's number with country code, no + or spaces, e.g. "919XXXXXXXXX"
 
   gallery: [
