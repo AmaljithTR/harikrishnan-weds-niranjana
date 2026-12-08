@@ -266,5 +266,5 @@ body.opened .wipe{animation:wipe 2.2s .5s cubic-bezier(.6,.1,.2,1) forwards}
 }
 
 /* designer credit: bottom left corner at the very end of the page */
-#credit{position:absolute;left:16px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:3;color:var(--muted);font:400 11px/1.6 var(--sans);letter-spacing:.04em;text-decoration:none;opacity:.8}
+#credit{position:absolute;left:16px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:3;color:var(--muted);font:400 11px/1.6 var(--sans);letter-spacing:.04em;text-decoration:underline;text-underline-offset:3px;opacity:.8}
 #credit:hover{color:var(--cream,#f3ead7);text-decoration:underline;text-underline-offset:3px;opacity:1}
